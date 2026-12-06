@@ -1,0 +1,104 @@
+:: CCcheat [widget]
+
+<<widget "cccheatlistdisplay">>
+    <<if $ccisswitch.includes(_ccloopcounter)>>
+        <<set _ccswitchon to $cccheatswitch.includes(_ccloopcounter)>>
+        <<set _ccswitchname to $cccheat[_ccloopcounter].split("【").pop().split("】")[0]>>
+        <<set _cclinkname to (_ccswitchon ? "关闭" : "开启") + _ccswitchname>>
+        <<print "<<link _cclinkname>><<if $cccheatswitch.includes(" + _ccloopcounter + ")>><<set $cccheatswitch.delete(" + _ccloopcounter + ")>><<else>><<set $cccheatswitch[$cccheatswitch.length] to " + _ccloopcounter + ">><</if>><<set _ccscrollingposition to $(" + String.fromCharCode(34) + "#storyCaptionContent" + String.fromCharCode(34) + ").scrollTop()>><<set $(" + String.fromCharCode(34) + "#mobileStats" + String.fromCharCode(34) + ").empty()>><<replace " + String.fromCharCode(34) + "#story-caption" + String.fromCharCode(34) + ">><<include " + String.fromCharCode(34) + "StoryCaption" + String.fromCharCode(34) + ">><</replace>><<updatesidebarimg>><<run $(" + String.fromCharCode(34) + "#storyCaptionContent" + String.fromCharCode(34) + ").scrollTop(_ccscrollingposition)>><</link>><<if $cccheatswitch.includes(_ccloopcounter)>>" + $cccheat[_ccloopcounter].split("】").pop() + "<</if>>">>
+    <<else>>
+        <<print $cccheat[_ccloopcounter]>>
+    <</if>>
+<</widget>>
+
+<<widget "cccheatinit">>
+    <<if $ccisswitch is undefined>>
+        <<set $ccisswitch to []>>
+    <</if>>
+    <<if $cccheatswitch is undefined>>
+        <<set $cccheatswitch to []>>
+    <</if>>
+    <<if $ccalways is undefined>>
+        <<set $ccalways to []>>
+    <</if>>
+    <<if $bccmplot is undefined>>
+        <<set $bccmplot to {}>>
+    <</if>>
+    <<if $ccmenu is undefined>>
+        <<set $ccmenu to false>>
+    <</if>>
+    <<if $cccheat is undefined>>
+        <<set $cccheat to []>>
+    <</if>>
+    <<if $cctip is undefined>>
+        <<set $cctip to "">>
+    <</if>>
+<</widget>>
+
+<<widget "cccheat">>
+    /* <<append #mobileStats>><<CCcheatmobile>><</append>> */
+    <<if $ccmenu>>
+        /*
+        <br>
+        <<textbox "_cccheat" "">>
+        <<button "加入">>
+            <<if _cccheat != "">>
+                <<set $cccheat[$cccheat.length] to _cccheat>>
+            <</if>>
+            <<set _ccscrollingposition to $("#storyCaptionContent").scrollTop()>>
+            <<set $("#mobileStats").empty()>>
+            <<replace "#story-caption">><<include "StoryCaption">><</replace>>
+            <<updatesidebarimg>>
+            <<run $("#storyCaptionContent").scrollTop(_ccscrollingposition)>>
+        <</button>>
+        <br>
+        <<textbox "_cccount" $cctip>>
+        <<set $cctip to "">>
+        <<set _cccount to Number(_cccount)>>
+        <<button "指定刪除">>
+            <<set $ccalways.delete(_cccount - 1)>>
+            <<set $ccisswitch.delete(_cccount - 1)>>
+            <<set $cccheatswitch.delete(_ccount - 1)>>
+            <<if (_cccount gte 1) and (_cccount lte $cccheat.length)>>
+                <<if _cccount lt $cccheat.length>>
+                    <<for _ccloopcounter to _cccount; _ccloopcounter lt $cccheat.length; _ccloopcounter++>>
+                        <<set _cctemp to $cccheat[_ccloopcounter-1]>>
+                        <<set $cccheat[_ccloopcounter-1] to $cccheat[_ccloopcounter]>>
+                        <<set $cccheat[_ccloopcounter] to _cctemp>>
+                    <</for>>
+                <</if>>
+                <<if _cccount lte $cccheat.length>>
+                    <<set _ccarray to []>>
+                    <<for _ccloopcounter to 0; _ccloopcounter lt $cccheat.length - 1; _ccloopcounter++>>
+                        <<set _ccarray[_ccloopcounter] to $cccheat[_ccloopcounter]>>
+                    <</for>>
+                    <<set $cccheat to _ccarray>>
+                <</if>>
+            <<else>>
+                <<set $cctip to "输入整数">>
+            <</if>>
+            <<for _ccloopcounter to 0; _ccloopcounter lt $ccalways.length; _ccloopcounter++>>
+                <<if $ccalways[_ccloopcounter] gt (_cccount - 1)>>
+                    <<set $ccalways[_ccloopcounter] -= 1>>
+                <</if>>
+            <</for>>
+            <<for _ccloopcounter to 0; _ccloopcounter lt $ccisswitch.length; _ccloopcounter++>>
+                <<if $ccisswitch[_ccloopcounter] gt (_cccount - 1)>>
+                    <<set $ccisswitch[_ccloopcounter] -= 1>>
+                <</if>>
+            <</for>>
+            <<for _ccloopcounter to 0; _ccloopcounter lt $cccheatswitch.length; _ccloopcounter++>>
+                <<if $cccheatswitch[_ccloopcounter] gt (_cccount - 1)>>
+                    <<set $cccheatswitch[_ccloopcounter] -= 1>>
+                <</if>>
+            <</for>>
+            <<set _ccscrollingposition to $("#storyCaptionContent").scrollTop()>>
+            <<set $("#mobileStats").empty()>>
+            <<replace "#story-caption">><<include "StoryCaption">><</replace>>
+            <<updatesidebarimg>>
+            <<run $("#storyCaptionContent").scrollTop(_ccscrollingposition)>>
+        <</button>>
+        */
+    <</if>>
+    <br>
+<</widget>>

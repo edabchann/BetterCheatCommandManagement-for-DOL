@@ -1,0 +1,346 @@
+:: CCcheat_Editor [widget]
+
+<<widget "cccheateditorlistdisplay">>
+    <<if $ccisswitch.includes(_ccloopcounter)>>
+        <<set _ccswitchon to $cccheatswitch.includes(_ccloopcounter)>>
+        <<set _ccswitchname to $cccheat[_ccloopcounter].split("【").pop().split("】")[0]>>
+        <<set _cclinkname to (_ccswitchon ? "关闭" : "开启") + _ccswitchname>>
+        <<print "<<link _cclinkname>><<if $cccheatswitch.includes(" + _ccloopcounter + ")>><<set $cccheatswitch.delete(" + _ccloopcounter + ")>><<else>><<set $cccheatswitch[$cccheatswitch.length] to " + _ccloopcounter + ">><</if>><<replace #customOverlayContent>><<cccheateditor>><</replace>><</link>><<if $cccheatswitch.includes(_ccloopcounter)>>" + $cccheat[_ccloopcounter].split("】").pop() + "<</if>>">>
+    <<else>>
+        <<print $cccheat[_ccloopcounter]>>
+    <</if>>
+<</widget>>
+
+<<widget "titlecccheateditor">>
+    <<setupTabs>>
+    <div id="overlayTabs" class="tab">
+        <<button "言灵设置">>
+            <<toggleTab>>
+            <<replace #customOverlayContent>><<cccheateditor>><</replace>>
+        <</button>>
+    </div>
+    <script>
+        function cccheatcloseoverlay() {
+            V.cccheateditorsave = $("#cccheatarea").val();
+            closeOverlay();
+        }
+    </script>
+    <div class="customOverlayClose" onclick="cccheatcloseoverlay()"></div>
+<</widget>>
+
+<<widget "cccheateditor">>
+    <<if $cccheatview is undefined>>
+        <<set $cccheatview to -1>>
+    <</if>>
+    <<if $ccselectmethod is undefined>>
+        <<set $ccselectmethod to 0>>
+    <</if>>
+    <span class="yellow">在设置中编辑后，侧边栏显示需要刷新才有效(如隐藏再显示)</span>
+    <br>
+    <span>侧边栏：</span>
+    <<link "显示">>
+        <<set $ccmenu to true>>
+        <<set _ccscrollingposition to $("#storyCaptionContent").scrollTop()>>
+        <<set $("#mobileStats").empty()>>
+        <<replace "#story-caption">><<include "StoryCaption">><</replace>>
+        <<updatesidebarimg>>
+        <<run $("#storyCaptionContent").scrollTop(_ccscrollingposition)>>
+    <</link>>
+    <<link "隐藏">>
+        <<set $ccmenu to false>>
+        <<set _ccscrollingposition to $("#storyCaptionContent").scrollTop()>>
+        <<set $("#mobileStats").empty()>>
+        <<replace "#story-caption">><<include "StoryCaption">><</replace>>
+        <<updatesidebarimg>>
+        <<run $("#storyCaptionContent").scrollTop(_ccscrollingposition)>>
+    <</link>>
+    <br>
+    <span>所有言灵：</span>
+    <<if $cccheat.length != 0>>
+        <<for _ccloopcounter to 0; _ccloopcounter lt $cccheat.length; _ccloopcounter++>>
+            <<print "(" + (_ccloopcounter + 1) + ") ">>
+            <<cccheateditorlistdisplay>>
+        <</for>>
+    <<else>>
+        <span>暂无言灵</span>
+    <</if>>
+    <br>
+    <textarea id="cccheatarea" rows="5" cols="30"></textarea>
+    <br>
+    <<if !($ccswitchtip is undefined)>>
+        <<print $ccswitchtip>>
+        <br>
+        <<set $ccswitchtip to undefined>>
+    <</if>>
+    <<if $cccheatview is -1>>
+        <<button "加入">>
+            <<if document.getElementById("cccheatarea").value != "">>
+                <<set $cccheat[$cccheat.length] to document.getElementById("cccheatarea").value>>
+            <</if>>
+            <<replace #customOverlayContent>><<cccheateditor>><</replace>>
+        <</button>>
+    <<else>>
+        <<set _j to $cccheatview + 1>>
+        <span>正在编辑的言灵编号: _j</span>
+        <br>
+        <<button "保存">>
+            <<set $cccheat[$cccheatview] to document.getElementById("cccheatarea").value>>
+            <<set $cccheatview to -1>>
+            <<replace #customOverlayContent>><<cccheateditor>><</replace>>
+        <</button>>
+        <<button "放弃编辑">>
+            <<set $cccheatview to -1>>
+            <<replace #customOverlayContent>><<cccheateditor>><</replace>>
+        <</button>>
+    <</if>>
+    <br>
+    <span>导出/导入：</span>
+    <br>
+    <<button "导出到文本框">>
+        <<run
+            V.cccheateditorsave = JSON.stringify({cccheat: V.cccheat, ccisswitch: V.ccisswitch, ccalways: V.ccalways, cccheatswitch: V.cccheatswitch});
+        >>
+        <<replace #customOverlayContent>><<cccheateditor>><</replace>>
+        <<set document.getElementById("cccheatarea").value to $cccheateditorsave>>
+    <</button>>
+    <<button "从文本框导入">>
+        <<run
+            try {
+                var idata = JSON.parse(document.getElementById("cccheatarea").value);
+                if (idata.cccheat && Array.isArray(idata.cccheat)) {
+                    V.cccheat = idata.cccheat;
+                    V.ccisswitch = idata.ccisswitch || [];
+                    V.ccalways = idata.ccalways || [];
+                    V.cccheatswitch = idata.cccheatswitch || [];
+                    V.ccswitchtip = "导入成功！";
+                } else {
+                    V.ccswitchtip = "导入失败：数据格式不正确";
+                }
+            } catch(e) {
+                V.ccswitchtip = "导入失败：" + e;
+            }
+        >>
+        <<replace #customOverlayContent>><<cccheateditor>><</replace>>
+    <</button>>
+    <br>
+    <<button "导出到文件">>
+        <<run
+            var edata = JSON.stringify({cccheat: V.cccheat, ccisswitch: V.ccisswitch, ccalways: V.ccalways, cccheatswitch: V.cccheatswitch});
+            var blob = new Blob([edata], {type: "application/json"});
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement("a");
+            a.href = url;
+            a.download = "BCCM_言灵备份.json";
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            V.ccswitchtip = "已导出到文件！";
+        >>
+        <<replace #customOverlayContent>><<cccheateditor>><</replace>>
+    <</button>>
+    <<button "从文件导入">>
+        <<run
+            var input = document.createElement("input");
+            input.type = "file";
+            input.accept = ".json";
+            input.onchange = function() {
+                if (!this.files.length) return;
+                var reader = new FileReader();
+                reader.onload = function(e) {
+                    try {
+                        var idata = JSON.parse(e.target.result);
+                        if (idata.cccheat && Array.isArray(idata.cccheat)) {
+                            V.cccheat = idata.cccheat;
+                            V.ccisswitch = idata.ccisswitch || [];
+                            V.ccalways = idata.ccalways || [];
+                            V.cccheatswitch = idata.cccheatswitch || [];
+                            V.ccswitchtip = "导入成功！";
+                        } else {
+                            V.ccswitchtip = "导入失败：数据格式不正确";
+                        }
+                    } catch(err) {
+                        V.ccswitchtip = "导入失败：" + err;
+                    }
+                    $.wiki("<<replace #customOverlayContent>><<cccheateditor>><</replace>>");
+                };
+                reader.readAsText(this.files[0]);
+            };
+            document.body.appendChild(input);
+            input.click();
+        >>
+    <</button>>
+    <br>
+    <<button "复制到剪贴板">>
+        <<run
+            var edata = JSON.stringify({cccheat: V.cccheat, ccisswitch: V.ccisswitch, ccalways: V.ccalways, cccheatswitch: V.cccheatswitch});
+            document.getElementById("cccheatarea").value = edata;
+            try {
+                navigator.clipboard.writeText(edata);
+                V.ccswitchtip = "已复制到剪贴板！";
+            } catch(err) {
+                V.ccswitchtip = "复制失败，请手动复制文本框内容";
+            }
+        >>
+        <<replace #customOverlayContent>><<cccheateditor>><</replace>>
+    <</button>>
+    <br>
+    <<if $cccheat.length != 0>>
+        <<if $cccheatview is -1>>
+            <span>选取:</span>
+            <<if $ccselectmethod>>
+                <<set _ccarray to []>>
+                <<for _ccloopcounter to 1; _ccloopcounter lte $cccheat.length; _ccloopcounter++>>
+                    <<set _ccarray[_ccloopcounter] to _ccloopcounter>>
+                <</for>>
+                <<listbox "$cccheatselector" autoselect>>
+                    <<optionsfrom _ccarray>>
+                <</listbox>>
+            <<else>>
+                <<listbox "$cccheatselector" autoselect>><<option "--">><<optionsfrom $cccheat>><</listbox>>
+            <</if>>
+            <<link "变更选取方式">>
+                <<set $ccselectmethod = $ccselectmethod == 0 ? 1 : 0>>
+                <<replace #customOverlayContent>><<cccheateditor>><</replace>>
+            <</link>>
+            <br>
+            <<button "编辑">>
+                <<if $ccselectmethod>>
+                    <<set $cccheatselector to $cccheat[$cccheatselector - 1]>>
+                <</if>>
+                <<if $cccheatselector isnot "--">>
+                    <<for _ccloopcounter to 0; _ccloopcounter lt $cccheat.length; _ccloopcounter++>>
+                        <<if $cccheatselector is $cccheat[_ccloopcounter]>>
+                            <<set $cccheatselected to _ccloopcounter>>
+                        <</if>>
+                    <</for>>
+                    <<set $cccheatview to $cccheatselected>>
+                    <<replace #customOverlayContent>><<cccheateditor>><</replace>>
+                    <<set document.getElementById("cccheatarea").value to $cccheatselector>>
+                <</if>>
+            <</button>>
+            <<button "删除">>
+                <<if $ccselectmethod>>
+                    <<set $cccheatselector to $cccheat[$cccheatselector - 1]>>
+                <</if>>
+                <<if $cccheatselector isnot "--">>
+                    <<for _ccloopcounter to 0; _ccloopcounter lt $cccheat.length; _ccloopcounter++>>
+                        <<if $cccheatselector is $cccheat[_ccloopcounter]>>
+                            <<set $cccheatselected to _ccloopcounter>>
+                        <</if>>
+                    <</for>>
+                    <<set $ccalways.delete($cccheatselected)>>
+                    <<set $ccisswitch.delete($cccheatselected)>>
+                    <<set $cccheatswitch.delete($cccheatselected)>>
+                    <<set $cccheat.delete($cccheatselector)>>
+                    <<for _ccloopcounter to 0; _ccloopcounter lt $ccalways.length; _ccloopcounter++>>
+                        <<if $ccalways[_ccloopcounter] gt $cccheatselected>>
+                            <<set $ccalways[_ccloopcounter] -= 1>>
+                        <</if>>
+                    <</for>>
+                    <<for _ccloopcounter to 0; _ccloopcounter lt $ccisswitch.length; _ccloopcounter++>>
+                        <<if $ccisswitch[_ccloopcounter] gt $cccheatselected>>
+                            <<set $ccisswitch[_ccloopcounter] -= 1>>
+                        <</if>>
+                    <</for>>
+                    <<for _ccloopcounter to 0; _ccloopcounter lt $cccheatswitch.length; _ccloopcounter++>>
+                        <<if $cccheatswitch[_ccloopcounter] gt $cccheatselected>>
+                            <<set $cccheatswitch[_ccloopcounter] -= 1>>
+                        <</if>>
+                    <</for>>
+                    <<replace #customOverlayContent>><<cccheateditor>><</replace>>
+                <</if>>
+            <</button>>
+            <br>
+            <<button "加入常驻">>
+                <<if $ccselectmethod>>
+                    <<set $cccheatselector to $cccheat[$cccheatselector - 1]>>
+                <</if>>
+                <<if $cccheatselector isnot "--">>
+                    <<for _ccloopcounter to 0; _ccloopcounter lt $cccheat.length; _ccloopcounter++>>
+                        <<if $cccheatselector is $cccheat[_ccloopcounter]>>
+                            <<set $cccheatselected to _ccloopcounter>>
+                        <</if>>
+                    <</for>>
+                    <<set $ccalways[$ccalways.length] to $cccheatselected>>
+                    <<replace #customOverlayContent>><<cccheateditor>><</replace>>
+                <</if>>
+            <</button>>
+            <<button "移除常驻">>
+                <<if $ccselectmethod>>
+                    <<set $cccheatselector to $cccheat[$cccheatselector - 1]>>
+                <</if>>
+                <<if $cccheatselector isnot "--">>
+                    <<for _ccloopcounter to 0; _ccloopcounter lt $cccheat.length; _ccloopcounter++>>
+                        <<if $cccheatselector is $cccheat[_ccloopcounter]>>
+                            <<set $cccheatselected to _ccloopcounter>>
+                        <</if>>
+                    <</for>>
+                    <<set $ccalways.delete($cccheatselected)>>
+                    <<replace #customOverlayContent>><<cccheateditor>><</replace>>
+                <</if>>
+            <</button>>
+            <br>
+            <<button "设为开关式">>
+                <<if $ccselectmethod>>
+                    <<set $cccheatselector to $cccheat[$cccheatselector - 1]>>
+                <</if>>
+                <<if $cccheatselector isnot "--">>
+                    <<for _ccloopcounter to 0; _ccloopcounter lt $cccheat.length; _ccloopcounter++>>
+                        <<if $cccheatselector is $cccheat[_ccloopcounter]>>
+                            <<set $cccheatselected to _ccloopcounter>>
+                        <</if>>
+                    <</for>>
+                    <<if $cccheatselector.split("【").pop().split("】")[0] is "" or !($cccheatselector.startsWith(`【`))>>
+                        <<set $ccswitchtip to "转换为开关的言灵必须包含【】，且括号内不能为空">>
+                    <<else>>
+                        <<set $ccisswitch[$ccisswitch.length] to $cccheatselected>>
+                        <<if !($cccheatswitch.includes($cccheatselected))>>
+                            <<set $cccheatswitch[$cccheatswitch.length] to $cccheatselected>>
+                        <</if>>
+                    <</if>>
+                    <<replace #customOverlayContent>><<cccheateditor>><</replace>>
+                <</if>>
+            <</button>>
+            <<button "撤销开关式">>
+                <<if $ccselectmethod>>
+                    <<set $cccheatselector to $cccheat[$cccheatselector - 1]>>
+                <</if>>
+                <<if $cccheatselector isnot "--">>
+                    <<for _ccloopcounter to 0; _ccloopcounter lt $cccheat.length; _ccloopcounter++>>
+                        <<if $cccheatselector is $cccheat[_ccloopcounter]>>
+                            <<set $cccheatselected to _ccloopcounter>>
+                        <</if>>
+                    <</for>>
+                    <<set $ccisswitch.delete($cccheatselected)>>
+                    <<replace #customOverlayContent>><<cccheateditor>><</replace>>
+                <</if>>
+            <</button>>
+            <br>
+            <span>常驻言灵(不会被隐藏)：</span>
+            <<if $ccalways.length != 0>>
+                <<for _ccloopcounter to 0; _ccloopcounter lt $cccheat.length; _ccloopcounter++>>
+                    <<if $ccalways.includes(_ccloopcounter)>>
+                        <<print "(" + (_ccloopcounter + 1) + ") ">>
+                        <<cccheateditorlistdisplay>>
+                    <</if>>
+                <</for>>
+            <<else>>
+                <span>无</span>
+            <</if>>
+        <</if>>
+    <</if>>
+<</widget>>
+
+<<widget "CCcheatmobileonclick">>
+    <<overlayReplace "cccheateditorOverlay">><<if $cccheateditorsave isnot undefined>><<set document.getElementById("cccheatarea").value to $cccheateditorsave>><</if>>
+<</widget>>
+
+<<widget "CCcheatmobile">>
+    <script>
+        function cccheateditoronclick() {
+            $.wiki("<<CCcheatmobileonclick>>");
+        }
+    </script>
+    <input type="button" class="saveMenuButton" value="⛥" onclick="cccheateditoronclick()">
+<</widget>>

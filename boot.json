@@ -1,0 +1,61 @@
+{
+    "name": "BetterCheatCommandManagement tweaked",
+    "version": "2.1.5",
+    "styleFileList": [],
+    "scriptFileList": [],
+    "tweeFileList": [
+        "game/ccplot.twee",
+        "game/Bccm/bccmeditor.twee",
+        "game/Bccm/cccheat.twee",
+        "game/Bccm/cccheateditor.twee"
+    ],
+    "imgFileList": [],
+    "additionFile": [
+        "readme.md"
+    ],
+    "addonPlugin": [
+        {
+            "modName": "TweeReplacer",
+            "addonName": "TweeReplacerAddon",
+            "modVersion": "1.0.0",
+            "params": []
+        },
+        {
+            "modName": "ReplacePatcher",
+            "addonName": "ReplacePatcherAddon",
+            "modVersion": "1.0.0",
+            "params": {
+                "twee": [
+                    {
+                        "TODO": "caption.twee",
+                        "passageName": "StoryCaption",
+                        "from": "<<if !$options.tipdisable and (!$statFreeze or $hc)>>",
+                        "to": "<<cccheatinit>><<if $cccheat isnot undefined>>    <<if $cccheat.length != 0>>        <<if $ccmenu>>            <<for _ccloopcounter to 0; _ccloopcounter lt $cccheat.length; _ccloopcounter++>>                <<print \"(\" + (_ccloopcounter + 1) + \") \">>                <<cccheatlistdisplay>>            <</for>>        <<else>>            <<silently>>                <<for _ccloopcounter to 0; _ccloopcounter lt $cccheat.length; _ccloopcounter++>>                    <<print \"(\" + (_ccloopcounter + 1) + \") \">>                    <<cccheatlistdisplay>>                <</for>>            <</silently>>            <<if $ccalways.length != 0>>                <<for _ccloopcounter to 0; _ccloopcounter lt $cccheat.length; _ccloopcounter++>>                    <<if $ccalways.includes(_ccloopcounter)>>                        <<print \"(\" + (_ccloopcounter + 1) + \") \">>                        <<cccheatlistdisplay>>                    <</if>>                <</for>>            <</if>>        <</if>>        <</if>><</if>><<cccheat>>\n\t\t<<if !$options.tipdisable and (!$statFreeze or $hc)>>"
+                    },
+                    {
+                        "TODO": "caption.twee",
+                        "passageName": "StoryCaption",
+                        "from": "<<overlayReplace \"gameFeats\">>\n\t\t\t\t<</button>>",
+                        "to": "<<overlayReplace \"gameFeats\">>\n\t\t\t\t<</button>></div><div class=\"sidebarButtonSplit\"><<button \"场景建造\">><<overlayReplace \"bccmeditorOverlay\">><<if $bccm.save isnot undefined>><<set document.getElementById(\"bccmarea\").value to $bccm.save>><</if>><</button>><<button \"言灵设置\">><<overlayReplace \"cccheateditorOverlay\">><<if $cccheateditorsave isnot undefined>><<set document.getElementById(\"cccheatarea\").value to $cccheateditorsave>><</if>><</button>>"
+                    },
+                    {
+                        "TODO": "caption.twee",
+                        "passageName": "overlayReplace",
+                        "from": "<<replace #customOverlayContent>><<characteristics>><</replace>>",
+                        "to": "<<replace #customOverlayContent>><<characteristics>><</replace>><<case \"bccmeditorOverlay\">><<replace #customOverlayTitle>><<titlebccmeditor>><</replace>><<replace #customOverlayContent>><<bccmeditor>><</replace>><<case \"cccheateditorOverlay\">><<replace #customOverlayTitle>><<titlecccheateditor>><</replace>><<replace #customOverlayContent>><<cccheateditor>><</replace>>"
+                    }
+                ]
+            }
+        }
+    ],
+    "dependenceInfo": [
+        {
+            "modName": "TweeReplacer",
+            "version": "^1.0.0"
+        },
+        {
+            "modName": "ReplacePatcher",
+            "version": "^1.0.0"
+        }
+    ]
+}
